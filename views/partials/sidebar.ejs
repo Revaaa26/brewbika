@@ -1,0 +1,145 @@
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <i class="fa-solid fa-mug-hot" style="font-size: 24px;"></i>
+        <span>BrewBika</span>
+    </div>
+    <ul class="sidebar-menu">
+        <li class="sidebar-item <%= (currentRoute === 'dashboard') ? 'active' : '' %>">
+            <a href="/admin/dashboard" class="sidebar-link">
+                <i class="fa-solid fa-chart-line"></i>
+                Dashboard
+            </a>
+        </li>
+        <li class="sidebar-item <%= (currentRoute === 'orders') ? 'active' : '' %>">
+            <a href="/admin/orders" class="sidebar-link">
+                <i class="fa-solid fa-receipt"></i>
+                Order
+            </a>
+        </li>
+        <li class="sidebar-item <%= (currentRoute === 'products') ? 'active' : '' %>">
+            <a href="/admin/products" class="sidebar-link">
+                <i class="fa-solid fa-mug-saucer"></i>
+                Menu
+            </a>
+        </li>
+        <li class="sidebar-item <%= (currentRoute === 'promo') ? 'active' : '' %>">
+            <a href="/admin/promo" class="sidebar-link">
+                <i class="fa-solid fa-percent"></i>
+                Promo
+            </a>
+        </li>
+        <li class="sidebar-item <%= (currentRoute === 'customers') ? 'active' : '' %>">
+            <a href="/admin/customers" class="sidebar-link">
+                <i class="fa-solid fa-users"></i>
+                Customers
+            </a>
+        </li>
+        <li class="sidebar-item <%= (currentRoute === 'reports') ? 'active' : '' %>">
+            <a href="/admin/reports" class="sidebar-link">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                Laporan
+            </a>
+        </li>
+        <li class="sidebar-item <%= (currentRoute === 'settings') ? 'active' : '' %>">
+            <a href="/admin/settings" class="sidebar-link">
+                <i class="fa-solid fa-gear"></i>
+                Pengaturan
+            </a>
+        </li>
+    </ul>
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Keluar
+        </a>
+    </div>
+</div>
+
+<div class="main-content">
+    <!-- Top Header matching Figma -->
+    <div class="top-header">
+        <div class="welcome-msg">
+            <% 
+            let pageTitle = "Dashboard";
+            let pageSub = "Kelola tokomu dengan mudah";
+            let searchPlaceholder = "Cari data...";
+            
+            if (currentRoute === 'dashboard') {
+                pageTitle = "Dashboard";
+                pageSub = "Masuk dan mulai kelola toko BrewBika";
+            } else if (currentRoute === 'orders') {
+                pageTitle = "Order";
+                pageSub = "Monitor dan kelola pesanan masuk";
+                searchPlaceholder = "Cari nomor pesanan...";
+            } else if (currentRoute === 'products') {
+                pageTitle = "Menu";
+                pageSub = "Kelola dan atur menu yang tersedia di toko Anda";
+                searchPlaceholder = "Cari menu...";
+            } else if (currentRoute === 'categories') {
+                pageTitle = "Kategori";
+                pageSub = "Kelola kategori menu";
+                searchPlaceholder = "Cari kategori...";
+            } else if (currentRoute === 'promo') {
+                pageTitle = "Promo";
+                pageSub = "Kelola promo dan diskon untuk pelanggan";
+                searchPlaceholder = "Cari promo...";
+            } else if (currentRoute === 'customers') {
+                pageTitle = "Customers";
+                pageSub = "Kelola data pelanggan";
+                searchPlaceholder = "Cari pelanggan...";
+            } else if (currentRoute === 'reports') {
+                pageTitle = "Laporan";
+                pageSub = "Pantau performa penjualan tokomu";
+                searchPlaceholder = "Cari laporan...";
+            } else if (currentRoute === 'settings') {
+                pageTitle = "Pengaturan";
+                pageSub = "Kelola preferensi dan data toko Anda";
+                searchPlaceholder = "Cari pengaturan...";
+            } else if (currentRoute === 'tables') {
+                pageTitle = "Kelola Meja";
+                pageSub = "Kelola dining meja dan generate QR code";
+                searchPlaceholder = "Cari nomor meja...";
+            }
+            %>
+            <h1><%= pageTitle %></h1>
+            <p><%= pageSub %></p>
+        </div>
+
+        <div class="header-right">
+            <!-- Header Search Bar -->
+            <div class="header-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="globalSearchInput" placeholder="<%= searchPlaceholder %>" oninput="if(typeof handleSearch === 'function') handleSearch(this.value)">
+            </div>
+            
+            <!-- Notification Bell -->
+            <div class="notification-bell">
+                <i class="fa-regular fa-bell"></i>
+            </div>
+            
+            <!-- User Profile pill -->
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <h4><%= user.name %></h4>
+                    <p class="role">Barista - Kasir</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert / Toast Messages -->
+    <% if (typeof success_msg !== 'undefined' && success_msg && success_msg.length > 0) { %>
+        <div class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            <%= success_msg %>
+        </div>
+    <% } %>
+    <% if (typeof error_msg !== 'undefined' && error_msg && error_msg.length > 0) { %>
+        <div class="alert alert-danger">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <%= error_msg %>
+        </div>
+    <% } %>

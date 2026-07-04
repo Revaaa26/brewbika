@@ -1,0 +1,144 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h2 style="font-size: 20px; font-weight: 700; color: var(--primary);">Kategori Menu</h2>
+    <button class="btn btn-primary" onclick="openModal('addModal')" style="border-radius: 30px; padding: 10px 24px; font-weight: 600;">
+        <i class="fa-solid fa-plus"></i> Tambah Kategori
+    </button>
+</div>
+
+<div class="table-container">
+    <table class="custom-table" id="categoryTable">
+        <thead>
+            <tr>
+                <th style="width: 80px;">ID</th>
+                <th>Nama Kategori</th>
+                <th style="width: 200px; text-align: right;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (categories.length === 0) { %>
+                <tr class="no-data-row">
+                    <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 40px;">Belum ada kategori. Klik Tambah Kategori.</td>
+                </tr>
+            <% } else { %>
+                <% categories.forEach(category => { %>
+                    <tr class="category-row" data-name="<%= category.name.toLowerCase() %>">
+                        <td><%= category.id %></td>
+                        <td style="font-weight: 600; color: var(--text-dark);"><%= category.name %></td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                                <button class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;" onclick="openEditModal('<%= category.id %>', '<%= category.name %>')">
+                                    <i class="fa-solid fa-pencil" style="font-size: 12px;"></i>
+                                </button>
+                                <form action="/admin/categories/<%= category.id %>/delete" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori ini?');" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger btn-sm" style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;">
+                                        <i class="fa-solid fa-trash-can" style="font-size: 12px;"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Category Modal -->
+<div id="addModal" class="modal-backdrop">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">Tambah Kategori Baru</h3>
+            <button class="modal-close" onclick="closeModal('addModal')">&times;</button>
+        </div>
+        <form action="/admin/categories" method="POST">
+            <div class="form-group">
+                <label class="form-label">Nama Kategori</label>
+                <input type="text" name="name" class="form-control" placeholder="Contoh: Coffee, Non-Coffee, Pastry" required>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div id="editModal" class="modal-backdrop">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">Ubah Kategori</h3>
+            <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form id="editForm" action="" method="POST">
+            <div class="form-group">
+                <label class="form-label">Nama Kategori</label>
+                <input type="text" id="editName" name="name" class="form-control" required>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Perbarui</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).classList.add('show');
+    }
+
+    document.getElementById("addModal").onclick = function(e){
+        if(e.target == this) closeModal("addModal");
+    }
+    document.getElementById("editModal").onclick = function(e){
+        if(e.target == this) closeModal("editModal");
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('show');
+    }
+
+    function openEditModal(id, name) {
+        document.getElementById('editForm').action = '/admin/categories/' + id;
+        document.getElementById('editName').value = name;
+        openModal('editModal');
+    }
+
+    // Dynamic search filtering
+    function handleSearch(query) {
+        const q = query.toLowerCase().trim();
+        const rows = document.querySelectorAll('.category-row');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const name = row.getAttribute('data-name');
+            if (name.includes(q)) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        let noDataRow = document.querySelector('.no-data-row');
+        if (visibleCount === 0) {
+            if (!noDataRow) {
+                const tbody = document.querySelector('#categoryTable tbody');
+                noDataRow = document.createElement('tr');
+                noDataRow.className = 'no-data-row';
+                noDataRow.innerHTML = '<td colspan="3" style="text-align: center; color: var(--text-muted); padding: 40px;">Kategori tidak ditemukan.</td>';
+                tbody.appendChild(noDataRow);
+            } else {
+                noDataRow.style.display = '';
+            }
+        } else if (noDataRow) {
+            noDataRow.style.display = 'none';
+        }
+    }
+</script>
+
+<%- include('../partials/footer') %>

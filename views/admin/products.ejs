@@ -1,0 +1,272 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<!-- Category chips and action button -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 15px;">
+    <!-- Chips dynamically loaded from categories -->
+    <div class="category-chips" style="margin-bottom: 0;">
+        <div class="chip active" data-category-id="all" onclick="selectCategory(this)">Semua Menu</div>
+        <% categories.forEach(cat => { %>
+            <div class="chip" data-category-id="<%= cat.id %>" onclick="selectCategory(this)"><%= cat.name %></div>
+        <% }) %>
+    </div>
+    
+    <button class="btn btn-primary" onclick="openModal('addProductModal')" style="border-radius: 30px; padding: 10px 24px; font-weight: 600;">
+        <i class="fa-solid fa-plus"></i> Tambah Menu
+    </button>
+</div>
+
+<div class="table-container">
+    <table class="custom-table" id="menuTable">
+        <thead>
+            <tr>
+                <th style="width: 80px;">Foto</th>
+                <th>Nama Menu</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Status</th>
+                <th style="width: 150px; text-align: right;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (products.length === 0) { %>
+                <tr class="no-data-row">
+                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px;">Belum ada menu. Klik Tambah Menu.</td>
+                </tr>
+            <% } else { %>
+                <% products.forEach(product => { %>
+                    <tr class="product-row" data-category-id="<%= product.category_id %>" data-name="<%= product.name.toLowerCase() %>">
+                        <td>
+                            <img src="<%= product.image_url %>" alt="<%= product.name %>" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border);" onerror="this.src='/images/default-coffee.jpg';">
+                        </td>
+                        <td style="font-weight: 600; color: var(--text-dark);"><%= product.name %></td>
+                        <td style="color: var(--text-muted);"><%= product.category_name || '-' %></td>
+                        <td style="font-weight: 700; color: var(--primary);">Rp <%= parseFloat(product.price).toLocaleString('id-ID') %></td>
+                        <td>
+                            <% if (product.is_available === 1) { %>
+                                <span class="badge completed">Tersedia</span>
+                            <% } else { %>
+                                <span class="badge cancelled">Habis</span>
+                            <% } %>
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                                <button class="btn btn-secondary btn-sm" style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;" onclick="openEditProductModal({
+                                    id: '<%= product.id %>',
+                                    name: '<%= product.name.replace(/'/g, '\\\'') %>',
+                                    category_id: '<%= product.category_id %>',
+                                    price: '<%= product.price %>',
+                                    description: '<%= product.description.replace(/'/g, '\\\'').replace(/\n/g, ' ') %>',
+                                    image_url: '<%= product.image_url %>',
+                                    is_available: '<%= product.is_available %>'
+                                })">
+                                    <i class="fa-solid fa-pencil" style="font-size: 12px;"></i>
+                                </button>
+                                <form action="/admin/products/<%= product.id %>/delete" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus menu ini?');" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger btn-sm" style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;">
+                                        <i class="fa-solid fa-trash-can" style="font-size: 12px;"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Product Modal -->
+<div id="addProductModal" class="modal-backdrop">
+    <div class="modal-card" style="width: 550px;">
+        <div class="modal-header">
+            <h3 class="modal-title">Tambah Menu Baru</h3>
+            <button class="modal-close" onclick="closeModal('addProductModal')">&times;</button>
+        </div>
+        <form action="/admin/products" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Nama Menu</label>
+                    <input type="text" name="name" class="form-control" placeholder="Contoh: Cappuccino Ice" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kategori</label>
+                    <select name="category_id" class="form-control" required>
+                        <option value="">-- Pilih --</option>
+                        <% categories.forEach(cat => { %>
+                            <option value="<%= cat.id %>"><%= cat.name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Harga (Rp)</label>
+                    <input type="number" name="price" class="form-control" placeholder="Contoh: 22000" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status Ketersediaan</label>
+                    <select name="is_available" class="form-control">
+                        <option value="1">Tersedia</option>
+                        <option value="0">Habis</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Image URL</label>
+                <input type="text" name="image_url" class="form-control" placeholder="Contoh: /images/latte.jpg atau link gambar">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Deskripsi</label>
+                <textarea name="description" class="form-control" rows="3" placeholder="Tulis deskripsi menu..."></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addProductModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div id="editProductModal" class="modal-backdrop">
+    <div class="modal-card" style="width: 550px;">
+        <div class="modal-header">
+            <h3 class="modal-title">Ubah Menu</h3>
+            <button class="modal-close" onclick="closeModal('editProductModal')">&times;</button>
+        </div>
+        <form id="editProductForm" action="" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Nama Menu</label>
+                    <input type="text" id="editProdName" name="name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kategori</label>
+                    <select id="editProdCategory" name="category_id" class="form-control" required>
+                        <option value="">-- Pilih --</option>
+                        <% categories.forEach(cat => { %>
+                            <option value="<%= cat.id %>"><%= cat.name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Harga (Rp)</label>
+                    <input type="number" id="editProdPrice" name="price" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status Ketersediaan</label>
+                    <select id="editProdAvailable" name="is_available" class="form-control">
+                        <option value="1">Tersedia</option>
+                        <option value="0">Habis</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Image URL</label>
+                <input type="text" id="editProdImage" name="image_url" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Deskripsi</label>
+                <textarea id="editProdDesc" name="description" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editProductModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Perbarui</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let activeCategoryId = 'all';
+    let currentSearchQuery = '';
+
+    function openModal(id) {
+        document.getElementById(id).classList.add('show');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('show');
+    }
+
+    function openEditProductModal(p) {
+        document.getElementById('editProductForm').action = '/admin/products/' + p.id;
+        document.getElementById('editProdName').value = p.name;
+        document.getElementById('editProdCategory').value = p.category_id;
+        document.getElementById('editProdPrice').value = Math.round(p.price);
+        document.getElementById('editProdAvailable').value = p.is_available;
+        document.getElementById('editProdImage').value = p.image_url;
+        document.getElementById('editProdDesc').value = p.description;
+        openModal('editProductModal');
+    }
+
+    // Category chips action filtering
+    function selectCategory(elem) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        elem.classList.add('active');
+        activeCategoryId = elem.getAttribute('data-category-id');
+        applyFilters();
+    }
+
+    // Global Search trigger
+    function handleSearch(query) {
+        currentSearchQuery = query.toLowerCase().trim();
+        applyFilters();
+    }
+
+    // Apply combined category & search query filter
+    function applyFilters() {
+        const rows = document.querySelectorAll('.product-row');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const catId = row.getAttribute('data-category-id');
+            const name = row.getAttribute('data-name');
+
+            const matchesCategory = (activeCategoryId === 'all' || catId === activeCategoryId);
+            const matchesSearch = name.includes(currentSearchQuery);
+
+            if (matchesCategory && matchesSearch) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Show/hide empty message row if no matches
+        let noDataRow = document.querySelector('.no-data-row');
+        if (visibleCount === 0) {
+            if (!noDataRow) {
+                const tbody = document.querySelector('#menuTable tbody');
+                noDataRow = document.createElement('tr');
+                noDataRow.className = 'no-data-row';
+                noDataRow.innerHTML = '<td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px;">Pencarian tidak ditemukan.</td>';
+                tbody.appendChild(noDataRow);
+            } else {
+                noDataRow.style.display = '';
+            }
+        } else if (noDataRow) {
+            noDataRow.style.display = 'none';
+        }
+    }
+
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal-backdrop')) {
+            event.target.classList.remove('show');
+        }
+    }
+</script>
+
+<%- include('../partials/footer') %>

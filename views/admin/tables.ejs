@@ -1,0 +1,156 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h2 style="font-size: 24px; font-weight: 700; color: var(--primary);">Kelola Meja & QR Code</h2>
+    <button class="btn btn-primary" onclick="openModal('addTableModal')">
+        <i class="fa-solid fa-plus"></i> Tambah Meja
+    </button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
+    <% if (tables.length === 0) { %>
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; background: white; border-radius: 12px; border: 1px dashed var(--border); color: var(--text-muted);">
+            Belum ada meja yang terdaftar. Tambahkan meja baru.
+        </div>
+    <% } else { %>
+        <% tables.forEach(table => { %>
+            <% const tableUrl = baseUrl + encodeURIComponent(table.table_number); %>
+            <% const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(tableUrl)}`; %>
+            
+            <div class="order-box" style="align-items: center; text-align: center; padding: 24px;">
+                <div style="font-size: 48px; color: var(--accent); margin-bottom: 12px;">
+                    <i class="fa-solid fa-chair"></i>
+                </div>
+                <h3 style="font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 6px;"><%= table.table_number %></h3>
+                <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 20px; word-break: break-all;"><%= tableUrl %></p>
+                
+                <div style="display: flex; gap: 8px; width: 100%; justify-content: center; margin-top: auto;">
+                    <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="showQrModal('<%= table.table_number %>', '<%= qrApiUrl %>', '<%= tableUrl %>')">
+                        <i class="fa-solid fa-qrcode"></i> Lihat QR
+                    </button>
+                    <form action="/admin/tables/<%= table.id %>/delete" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus meja ini?');" style="display:inline; flex: 1;">
+                        <button type="submit" class="btn btn-danger btn-sm" style="width: 100%;">
+                            <i class="fa-regular fa-trash-can"></i> Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+        <% }) %>
+    <% } %>
+</div>
+
+<!-- Add Table Modal -->
+<div id="addTableModal" class="modal-backdrop">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">Tambah Meja Baru</h3>
+            <button class="modal-close" onclick="closeModal('addTableModal')">&times;</button>
+        </div>
+        <form action="/admin/tables" method="POST">
+            <div class="form-group">
+                <label class="form-label">Nomor / Nama Meja</label>
+                <input type="text" name="table_number" class="form-control" placeholder="Contoh: Meja 6, Meja VIP-1" required>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addTableModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Meja</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- QR Viewer Modal -->
+<div id="qrModal" class="modal-backdrop">
+    <div class="modal-card" style="text-align: center; width: 400px;">
+        <div class="modal-header">
+            <h3 class="modal-title" id="qrModalTitle">QR Code Meja</h3>
+            <button class="modal-close" onclick="closeModal('qrModal')">&times;</button>
+        </div>
+        <div style="padding: 20px 0;">
+            <div style="background: white; padding: 15px; border-radius: 12px; display: inline-block; border: 1px solid var(--border); margin-bottom: 20px;">
+                <img id="qrModalImage" src="" alt="QR Code" style="width: 250px; height: 250px; display: block;">
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px; word-break: break-all;" id="qrModalLink"></p>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button class="btn btn-secondary" onclick="closeModal('qrModal')">Tutup</button>
+            <button class="btn btn-primary" onclick="printQr()">
+                <i class="fa-solid fa-print"></i> Cetak QR
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentQrUrl = '';
+    let currentTableName = '';
+
+    function openModal(id) {
+        document.getElementById(id).classList.add('show');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('show');
+    }
+
+    function showQrModal(tableName, qrUrl, tableUrl) {
+        currentQrUrl = qrUrl;
+        currentTableName = tableName;
+        document.getElementById('qrModalTitle').innerText = 'QR Code - ' + tableName;
+        document.getElementById('qrModalImage').src = qrUrl;
+        document.getElementById('qrModalLink').innerText = tableUrl;
+        openModal('qrModal');
+    }
+
+    function printQr() {
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+            <head>
+                <title>Cetak QR - ${currentTableName}</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        text-align: center;
+                        padding: 50px;
+                        background: white;
+                        color: #2D1A12;
+                    }
+                    .container {
+                        border: 3px double #2D1A12;
+                        border-radius: 20px;
+                        padding: 30px;
+                        display: inline-block;
+                        max-width: 400px;
+                    }
+                    h1 { margin-bottom: 5px; font-size: 28px; }
+                    p { margin-top: 0; color: #666; font-size: 14px; }
+                    .logo { font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+                    .qr-img { width: 280px; height: 280px; margin: 20px 0; }
+                    .footer-txt { font-size: 16px; font-weight: bold; color: #C88A58; }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="logo">BrewBika Coffee</div>
+                    <p>Scan QR ini untuk langsung memesan dari meja Anda</p>
+                    <hr style="border: none; border-top: 1px dashed #ccc;">
+                    <h1>${currentTableName}</h1>
+                    <img class="qr-img" src="${currentQrUrl}" alt="QR">
+                    <div class="footer-txt">Silakan Scan & Order</div>
+                </div>
+                <script>
+                    window.onload = function() {
+                        window.print();
+                        setTimeout(function() { window.close(); }, 500);
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+</script>
+
+<%- include('../partials/footer') %>

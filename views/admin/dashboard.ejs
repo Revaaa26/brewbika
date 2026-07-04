@@ -1,0 +1,182 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<!-- Dashboard Metric Cards Grid -->
+<div class="dashboard-grid">
+    <!-- Total Sales -->
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Total Penjualan Hari Ini</h3>
+            <div class="value">Rp <%= Math.round(stats.totalSales).toLocaleString('id-ID') %></div>
+        </div>
+        <div class="metric-icon green">
+            <i class="fa-solid fa-rupiah-sign"></i>
+        </div>
+    </div>
+    
+    <!-- Total Orders -->
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Jumlah Pesanan Hari Ini</h3>
+            <div class="value"><%= stats.totalOrders %></div>
+        </div>
+        <div class="metric-icon blue">
+            <i class="fa-solid fa-mug-hot"></i>
+        </div>
+    </div>
+
+    <!-- New Customers -->
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Pelanggan Baru</h3>
+            <div class="value"><%= stats.newCustomers %></div>
+        </div>
+        <div class="metric-icon red">
+            <i class="fa-solid fa-users"></i>
+        </div>
+    </div>
+
+    <!-- Average Order -->
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Rata-rata per Pesanan</h3>
+            <div class="value">Rp <%= Math.round(stats.avgSale).toLocaleString('id-ID') %></div>
+        </div>
+        <div class="metric-icon orange">
+            <i class="fa-solid fa-calculator"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="charts-grid">
+    <!-- Hourly transaction chart -->
+    <div class="chart-card">
+        <div class="card-title">
+            <span>Grafik Pesanan per Jam (Hari Ini)</span>
+            <i class="fa-regular fa-clock" style="color: var(--accent);"></i>
+        </div>
+        <div style="position: relative; height: 320px; width: 100%;">
+            <canvas id="hourlyChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Payment breakdown -->
+    <div class="list-card">
+        <div class="card-title">
+            <span>Metode Pembayaran</span>
+            <i class="fa-solid fa-wallet" style="color: var(--accent);"></i>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+            <% 
+            const paymentMap = { cash: 0, qris: 0, card: 0 };
+            let totalPayCount = 0;
+            payments.forEach(p => {
+                paymentMap[p.payment_method] = p.count;
+                totalPayCount += p.count;
+            });
+            %>
+            
+            <!-- Cash -->
+            <div style="background:var(--bg-cream); padding:16px; border-radius:12px; border:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; font-weight:600; font-size:14px; margin-bottom:8px;">
+                    <span><i class="fa-solid fa-money-bill-wave" style="color:var(--success); margin-right:8px;"></i> Tunai (Cash)</span>
+                    <span><%= paymentMap.cash %> Transaksi</span>
+                </div>
+                <div style="height:6px; background:#E5DCD3; border-radius:3px; overflow:hidden;">
+                    <div style="height:100%; background:var(--success); width: <%= totalPayCount > 0 ? (paymentMap.cash / totalPayCount * 100) : 0 %>%;"></div>
+                </div>
+            </div>
+
+            <!-- QRIS -->
+            <div style="background:var(--bg-cream); padding:16px; border-radius:12px; border:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; font-weight:600; font-size:14px; margin-bottom:8px;">
+                    <span><i class="fa-solid fa-qrcode" style="color:var(--accent); margin-right:8px;"></i> QRIS</span>
+                    <span><%= paymentMap.qris %> Transaksi</span>
+                </div>
+                <div style="height:6px; background:#E5DCD3; border-radius:3px; overflow:hidden;">
+                    <div style="height:100%; background:var(--accent); width: <%= totalPayCount > 0 ? (paymentMap.qris / totalPayCount * 100) : 0 %>%;"></div>
+                </div>
+            </div>
+
+            <!-- Card -->
+            <div style="background:var(--bg-cream); padding:16px; border-radius:12px; border:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; font-weight:600; font-size:14px; margin-bottom:8px;">
+                    <span><i class="fa-regular fa-credit-card" style="color:#4E6BAB; margin-right:8px;"></i> Kartu Debit/Kredit</span>
+                    <span><%= paymentMap.card %> Transaksi</span>
+                </div>
+                <div style="height:6px; background:#E5DCD3; border-radius:3px; overflow:hidden;">
+                    <div style="height:100%; background:#4E6BAB; width: <%= totalPayCount > 0 ? (paymentMap.card / totalPayCount * 100) : 0 %>%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Setup Hourly Chart
+    const ctx = document.getElementById('hourlyChart').getContext('2d');
+    const rawData = <%- hourlyData %>;
+    
+    // Labels for 24 hours
+    const labels = Array.from({length: 24}, (_, i) => `${i.toString().padStart(2, '0')}:00`);
+
+    // Create a beautiful warm gradient fill
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(200, 138, 88, 0.4)');
+    gradient.addColorStop(1, 'rgba(200, 138, 88, 0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Jumlah Pesanan',
+                data: rawData,
+                borderColor: '#C88A58',
+                borderWidth: 3,
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#2D1A12',
+                pointBorderColor: '#FFFFFF',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(232, 223, 215, 0.5)'
+                    },
+                    ticks: {
+                        stepSize: 1,
+                        color: '#82726B'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#82726B',
+                        maxRotation: 45,
+                        minRotation: 45
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+<%- include('../partials/footer') %>

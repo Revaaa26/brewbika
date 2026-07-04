@@ -1,0 +1,148 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 15px;">
+    <h2 style="font-size: 24px; font-weight: 700; color: var(--primary);">Laporan Penjualan</h2>
+    
+    <!-- Date Filter Form -->
+    <form action="/admin/reports" method="GET" style="display: flex; gap: 10px; align-items: center; background: white; padding: 10px 16px; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow);">
+        <div>
+            <label class="form-label" style="margin-bottom: 2px; font-size: 10px;">Tanggal Mulai</label>
+            <input type="date" name="start_date" class="form-control" style="padding: 6px 12px; font-size: 13px;" value="<%= startDate %>">
+        </div>
+        <div>
+            <label class="form-label" style="margin-bottom: 2px; font-size: 10px;">Tanggal Selesai</label>
+            <input type="date" name="end_date" class="form-control" style="padding: 6px 12px; font-size: 13px;" value="<%= endDate %>">
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 15px; padding: 8px 16px;">
+            <i class="fa-solid fa-filter"></i> Filter
+        </button>
+    </form>
+</div>
+
+<!-- Report Summary Cards Grid -->
+<div class="dashboard-grid" style="margin-bottom: 30px;">
+    <!-- Total Revenue -->
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Total Pendapatan Bersih</h3>
+            <div class="value" style="color: var(--success);">Rp <%= Math.round(stats.totalRevenue).toLocaleString('id-ID') %></div>
+        </div>
+        <div class="metric-icon green">
+            <i class="fa-solid fa-coins"></i>
+        </div>
+    </div>
+    
+    <!-- Total Orders -->
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Total Transaksi</h3>
+            <div class="value"><%= stats.totalOrders %></div>
+        </div>
+        <div class="metric-icon blue">
+            <i class="fa-solid fa-receipt"></i>
+        </div>
+    </div>
+
+    <!-- Completed Orders -->
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Pesanan Sukses</h3>
+            <div class="value"><%= stats.completedOrders %></div>
+        </div>
+        <div class="metric-icon green">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+    </div>
+
+    <!-- Cancelled Orders -->
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Pesanan Batal</h3>
+            <div class="value" style="color: var(--danger);"><%= stats.cancelledOrders %></div>
+        </div>
+        <div class="metric-icon red">
+            <i class="fa-solid fa-circle-xmark"></i>
+        </div>
+    </div>
+
+    <!-- Total Promo Discounts -->
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Diskon Promo Diberikan</h3>
+            <div class="value" style="color: var(--danger);">Rp <%= Math.round(stats.totalDiscounts).toLocaleString('id-ID') %></div>
+        </div>
+        <div class="metric-icon red" style="background-color: #FFF5F5; color: var(--danger);">
+            <i class="fa-solid fa-tags"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Transactions Table -->
+<div style="background: white; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="font-size: 18px; font-weight: 600; color: var(--primary);">Rincian Transaksi</h3>
+        <button class="btn btn-secondary btn-sm" onclick="exportReport()">
+            <i class="fa-solid fa-file-excel"></i> Export Excel (Simulasi)
+        </button>
+    </div>
+
+    <div class="table-container" style="margin-top: 0; box-shadow: none; border: none;">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">ID</th>
+                    <th>Tanggal & Waktu</th>
+                    <th>Nama Pelanggan</th>
+                    <th>No. Meja</th>
+                    <th>Metode Bayar</th>
+                    <th>Status Bayar</th>
+                    <th>Status Pesanan</th>
+                    <th>Promo</th>
+                    <th style="text-align: right;">Total Bayar</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (orders.length === 0) { %>
+                    <tr>
+                        <td colspan="9" style="text-align: center; color: var(--text-muted);">Tidak ada transaksi pada periode ini.</td>
+                    </tr>
+                <% } else { %>
+                    <% orders.forEach(order => { %>
+                        <% const dateStr = new Date(order.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }); %>
+                        <tr>
+                            <td>#<%= order.id %></td>
+                            <td><%= dateStr %></td>
+                            <td style="font-weight: 500;"><%= order.customer_name %></td>
+                            <td><span class="badge completed" style="background-color:#EFEFEF; color:#444;"><%= order.table_number %></span></td>
+                            <td style="text-transform: uppercase; font-size: 12px; font-weight: 600;"><%= order.payment_method %></td>
+                            <td>
+                                <span class="badge <%= order.payment_status %>"><%= order.payment_status === 'paid' ? 'Lunas' : 'Belum Lunas' %></span>
+                            </td>
+                            <td>
+                                <span class="badge <%= order.status %>"><%= order.status %></span>
+                            </td>
+                            <td>
+                                <% if (order.promo_code) { %>
+                                    <span style="font-weight: 600; color: var(--success); font-size: 11px;"><%= order.promo_code %></span>
+                                    <div style="font-size: 10px; color: var(--danger); font-weight: 600;">-Rp <%= parseFloat(order.discount).toLocaleString('id-ID') %></div>
+                                <% } else { %>
+                                    <span style="color: var(--text-muted); font-size: 11px;">-</span>
+                                <% } %>
+                            </td>
+                            <td style="text-align: right; font-weight: 700; color: var(--primary);">Rp <%= parseFloat(order.total_price).toLocaleString('id-ID') %></td>
+                        </tr>
+                    <% }) %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function exportReport() {
+        alert("Simulasi Export Laporan Berhasil! File laporan periode <%= startDate %> s/d <%= endDate %> siap diunduh.");
+    }
+</script>
+
+<%- include('../partials/footer') %>

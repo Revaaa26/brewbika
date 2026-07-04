@@ -1,0 +1,98 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h2 style="font-size: 20px; font-weight: 700; color: var(--primary);">Data Pelanggan Loyal BrewBika</h2>
+    <button class="btn btn-primary" onclick="alert('Fitur tambah pelanggan belum diaktifkan!')">
+        <i class="fa-solid fa-plus"></i> Tambah Pelanggan
+    </button>
+</div>
+
+<div class="table-container">
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th style="width: 60px;">ID</th>
+                <th>Nama Pelanggan</th>
+                <th>Email</th>
+                <th>No. Telepon</th>
+                <th>Poin Loyalitas</th>
+                <th>Frekuensi Order</th>
+                <th>Tanggal Gabung</th>
+                <th style="width: 150px; text-align: right;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>#1001</td>
+                <td style="font-weight: 600; color: var(--primary);">Budi Santoso</td>
+                <td>budi.santoso@gmail.com</td>
+                <td>0812-3456-7890</td>
+                <td style="font-weight: 600; color: var(--warning);"><i class="fa-solid fa-star"></i> 340 Poin</td>
+                <td>12x Transaksi</td>
+                <td>10 Jan 2026</td>
+                <td style="text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
+                    <button class="btn btn-secondary btn-sm" onclick="alert('Ubah pelanggan Budi')">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="alert('Hapus pelanggan Budi')">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </td>
+            </tr>
+            <tr>
+                <td>#1002</td>
+                <td style="font-weight: 600; color: var(--primary);">Siti Aminah</td>
+                <td>siti.aminah@yahoo.com</td>
+                <td>0856-9876-5432</td>
+                <td style="font-weight: 600; color: var(--warning);"><i class="fa-solid fa-star"></i> 780 Poin</td>
+                <td>28x Transaksi</td>
+                <td>22 Jan 2026</td>
+                <td style="text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
+                    <button class="btn btn-secondary btn-sm" onclick="alert('Ubah pelanggan Siti')">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="alert('Hapus pelanggan Siti')">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </td>
+            </tr>
+            <tr>
+                <td>#1003</td>
+                <td style="font-weight: 600; color: var(--primary);">Rian Aditama</td>
+                <td>rian.aditama@outlook.com</td>
+                <td>0878-1122-3344</td>
+                <td style="font-weight: 600; color: var(--warning);"><i class="fa-solid fa-star"></i> 120 Poin</td>
+                <td>4x Transaksi</td>
+                <td>05 Feb 2026</td>
+                <td style="text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
+                    <button class="btn btn-secondary btn-sm" onclick="alert('Ubah pelanggan Rian')">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="alert('Hapus pelanggan Rian')">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </td>
+            </tr>
+            <tr>
+                <td>#1004</td>
+                <td style="font-weight: 600; color: var(--primary);">Diana Lestari</td>
+                <td>diana.lestari@gmail.com</td>
+                <td>0899-4455-6677</td>
+                <td style="font-weight: 600; color: var(--warning);"><i class="fa-solid fa-star"></i> 950 Poin</td>
+                <td>35x Transaksi</td>
+                <td>14 Feb 2026</td>
+                <td style="text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
+                    <button class="btn btn-secondary btn-sm" onclick="alert('Ubah pelanggan Diana')">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="alert('Hapus pelanggan Diana')">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<%- include('../partials/footer') %>

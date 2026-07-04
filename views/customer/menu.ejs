@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | BrewBika</title>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Design Styles -->
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body {
+            background-color: #F3ECE5; /* Light Warm Coffee Cream */
+        }
+        /* Mobile Centering Override */
+        .cust-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(45, 26, 18, 0.08);
+            position: relative;
+        }
+        .search-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-cream);
+            font-size: 14px;
+        }
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(45, 26, 18, 0.4);
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        .cart-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="cust-container">
+    <!-- Customer Header -->
+    <div class="customer-header">
+        <div>
+            <h2>BrewBika <span>Coffee</span></h2>
+            <p style="font-size: 12px; color: #FAF6F0; margin-top: 2px;"><i class="fa-solid fa-store"></i> Cabang Utama</p>
+        </div>
+        <div style="background: rgba(200, 138, 88, 0.2); border: 1px solid var(--accent); padding: 6px 14px; border-radius: 30px; font-weight: 700; font-size: 14px;">
+            <i class="fa-solid fa-chair"></i> <%= tableNumber %>
+        </div>
+    </div>
+
+    <div class="customer-content">
+        <!-- Search bar -->
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Cari kopi atau makanan favoritmu..." oninput="filterProducts()">
+        </div>
+
+        <!-- Categories chips slider -->
+        <div class="category-chips">
+            <div class="chip active" data-category="all" onclick="selectCategory(this)">Semua</div>
+            <% categories.forEach(cat => { %>
+                <div class="chip" data-category="<%= cat.id %>" onclick="selectCategory(this)"><%= cat.name %></div>
+            <% }) %>
+        </div>
+
+        <!-- Products List -->
+        <h3 style="font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 15px;">Daftar Menu</h3>
+        <div class="customer-products" id="productList">
+            <% products.forEach(product => { %>
+                <div class="cust-product-card" data-category-id="<%= product.category_id %>" data-name="<%= product.name.toLowerCase() %>">
+                    <img src="<%= product.image_url %>" alt="<%= product.name %>" class="cust-product-img" onerror="this.src='/images/default-coffee.jpg';">
+                    <div class="cust-product-details">
+                        <div class="cust-product-name"><%= product.name %></div>
+                        <div class="cust-product-desc"><%= product.description %></div>
+                        <div class="cust-product-footer">
+                            <div class="cust-product-price">Rp <%= parseFloat(product.price).toLocaleString('id-ID') %></div>
+                            <button class="btn btn-primary btn-sm" style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;" onclick="addToCart({
+                                id: <%= product.id %>,
+                                name: '<%= product.name.replace(/'/g, "\\'") %>',
+                                price: <%= product.price %>
+                            })">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+
+    <!-- Floating bottom Cart Bar -->
+    <div class="floating-cart" id="floatingCart" style="display: none;" onclick="openCartDrawer()">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <i class="fa-solid fa-bag-shopping" style="font-size: 20px;"></i>
+            <div>
+                <div id="cartCountText" style="font-weight: 700; font-size: 14px;">0 Item</div>
+                <div style="font-size: 11px; opacity: 0.8;">Klik untuk lihat keranjang</div>
+            </div>
+        </div>
+        <div style="font-weight: 700; font-size: 16px; color: var(--accent);" id="cartTotalText">Rp 0</div>
+    </div>
+
+    <!-- Overlay & Cart Drawer -->
+    <div class="cart-overlay" id="cartOverlay" onclick="closeCartDrawer()"></div>
+    
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-drawer-header">
+            <h3 style="font-size: 18px; font-weight: 700; color: var(--primary);">Keranjang Belanja</h3>
+            <button class="modal-close" onclick="closeCartDrawer()">&times;</button>
+        </div>
+
+        <!-- Selected Cart items -->
+        <div class="cart-items-list" id="cartDrawerList">
+            <!-- Dynamically populated -->
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin-bottom: 20px;">
+
+        <!-- Checkout forms -->
+        <form id="checkoutForm" onsubmit="submitCheckout(event)">
+            <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">Nama Anda</label>
+                <input type="text" id="custName" class="form-control" placeholder="Contoh: Rian" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">Metode Pembayaran</label>
+                <select id="custPayment" class="form-control">
+                    <option value="qris">QRIS (Bayar Instan)</option>
+                    <option value="cash">Bayar di Kasir (Tunai)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">Kode Promo (Opsional)</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="custPromo" class="form-control" style="margin-bottom: 0;" placeholder="HAPPYHOUR, QRISCB10">
+                    <button type="button" class="btn btn-secondary" style="padding: 10px 16px;" onclick="applyPromoCode()">Pakai</button>
+                </div>
+                <div id="promoFeedback" style="font-size: 11px; margin-top: 4px; font-weight: 500;"></div>
+            </div>
+
+            <!-- Total Price breakdown -->
+            <div style="background: var(--bg-cream); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 20px; font-size: 13px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span style="color: var(--text-muted);">Subtotal:</span>
+                    <span style="font-weight: 600;" id="drawerSubtotalText">Rp 0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px; display: none;" id="discountRow">
+                    <span style="color: var(--danger);">Diskon Promo:</span>
+                    <span style="font-weight: 600; color: var(--danger);" id="drawerDiscountText">-Rp 0</span>
+                </div>
+                <hr style="border: none; border-top: 1px dashed var(--border); margin: 8px 0;">
+                <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; color: var(--primary);">
+                    <span>Total Bayar:</span>
+                    <span id="drawerTotalText" style="color: var(--accent);">Rp 0</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 16px; border-radius: var(--radius-md);">
+                <i class="fa-solid fa-circle-check"></i> Pesan & Bayar Sekarang
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+    let activeCategory = 'all';
+    let activePromo = null;
+    let promoDiscount = 0;
+
+    // Load cart from localStorage on init
+    window.onload = function() {
+        const stored = localStorage.getItem('brewbika_cart');
+        if (stored) {
+            try {
+                cart = JSON.parse(stored);
+            } catch(e) {
+                cart = [];
+            }
+        }
+        updateCartUI();
+    };
+
+    // Filter categories
+    function selectCategory(elem) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        elem.classList.add('active');
+        activeCategory = elem.getAttribute('data-category');
+        filterProducts();
+    }
+
+    // Filter products (both category & search)
+    function filterProducts() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('.cust-product-card');
+
+        cards.forEach(card => {
+            const catId = card.getAttribute('data-category-id');
+            const name = card.getAttribute('data-name');
+            
+            const matchesCategory = (activeCategory === 'all' || catId === activeCategory);
+            const matchesSearch = name.includes(query);
+
+            if (matchesCategory && matchesSearch) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Add to cart
+    function addToCart(p) {
+        const existing = cart.find(item => item.product_id === p.id);
+        if (existing) {
+            existing.quantity++;
+        } else {
+            cart.push({
+                product_id: p.id,
+                name: p.name,
+                price: p.price,
+                quantity: 1,
+                notes: ''
+            });
+        }
+        saveCart();
+        updateCartUI();
+        
+        // Short highlight of floating cart
+        const fb = document.getElementById('floatingCart');
+        fb.style.transform = 'translateX(-50%) scale(1.05)';
+        setTimeout(() => {
+            fb.style.transform = 'translateX(-50%) scale(1)';
+        }, 150);
+    }
+
+    function updateCartQty(prodId, delta) {
+        const idx = cart.findIndex(item => item.product_id === prodId);
+        if (idx !== -1) {
+            cart[idx].quantity += delta;
+            if (cart[idx].quantity <= 0) {
+                cart.splice(idx, 1);
+            }
+        }
+        saveCart();
+        updateCartUI();
+    }
+
+    function updateItemNote(prodId, noteVal) {
+        const idx = cart.findIndex(item => item.product_id === prodId);
+        if (idx !== -1) {
+            cart[idx].notes = noteVal;
+        }
+        saveCart();
+    }
+
+    function saveCart() {
+        localStorage.setItem('brewbika_cart', JSON.stringify(cart));
+    }
+
+    // Apply promo coupon
+    function applyPromoCode() {
+        const code = document.getElementById('custPromo').value.toUpperCase().trim();
+        const feedback = document.getElementById('promoFeedback');
+        
+        let subtotal = 0;
+        cart.forEach(item => {
+            subtotal += item.price * item.quantity;
+        });
+
+        if (subtotal === 0) {
+            alert("Harap tambahkan menu ke keranjang terlebih dahulu.");
+            return;
+        }
+        
+        if (code === "") {
+            activePromo = null;
+            promoDiscount = 0;
+            feedback.innerText = "";
+            updateCartUI();
+            return;
+        }
+        
+        if (code === "HAPPYHOUR") {
+            activePromo = "HAPPYHOUR";
+            feedback.innerText = "Kupon HAPPYHOUR berhasil! Diskon 20% diterapkan.";
+            feedback.style.color = "var(--success)";
+        } else if (code === "QRISCB10") {
+            if (subtotal >= 50000) {
+                activePromo = "QRISCB10";
+                feedback.innerText = "Kupon QRISCB10 berhasil! Diskon Rp 10.000 diterapkan.";
+                feedback.style.color = "var(--success)";
+            } else {
+                activePromo = null;
+                feedback.innerText = "Minimal belanja Rp 50.000 untuk menggunakan kupon ini.";
+                feedback.style.color = "var(--danger)";
+            }
+        } else {
+            activePromo = null;
+            feedback.innerText = "Kode promo tidak valid.";
+            feedback.style.color = "var(--danger)";
+        }
+        
+        updateCartUI();
+    }
+
+    // Update Floating bar and drawer UI
+    function updateCartUI() {
+        let totalCount = 0;
+        let totalPrice = 0;
+
+        cart.forEach(item => {
+            totalCount += item.quantity;
+            totalPrice += item.price * item.quantity;
+        });
+
+        // Floating bar update
+        const fb = document.getElementById('floatingCart');
+        if (totalCount > 0) {
+            fb.style.display = 'flex';
+            document.getElementById('cartCountText').innerText = totalCount + ' Item';
+            document.getElementById('cartTotalText').innerText = 'Rp ' + totalPrice.toLocaleString('id-ID');
+        } else {
+            fb.style.display = 'none';
+            closeCartDrawer();
+        }
+
+        // Drawer items list
+        const listDiv = document.getElementById('cartDrawerList');
+        let html = '';
+        cart.forEach(item => {
+            html += `
+                <div class="cart-item">
+                    <div style="width: 55%;">
+                        <div style="font-weight:600; color:var(--primary); font-size:14px;">${item.name}</div>
+                        <div style="color:var(--accent); font-size:12px; font-weight:700; margin-top:2px;">Rp ${item.price.toLocaleString('id-ID')}</div>
+                        <input type="text" class="form-control" style="margin-top:6px; padding:4px 8px; font-size:11px;" placeholder="Catatan rasa manis, es, dll" value="${item.notes || ''}" onchange="updateItemNote(${item.product_id}, this.value)">
+                    </div>
+                    <div class="qty-counter">
+                        <button type="button" class="qty-btn" onclick="updateCartQty(${item.product_id}, -1)">-</button>
+                        <span style="font-weight:600; font-size:14px; min-width:15px; text-align:center;">${item.quantity}</span>
+                        <button type="button" class="qty-btn" onclick="updateCartQty(${item.product_id}, 1)">+</button>
+                    </div>
+                </div>
+            `;
+        });
+        listDiv.innerHTML = html;
+
+        // Apply coupon discounts
+        if (activePromo === "HAPPYHOUR") {
+            promoDiscount = Math.round(totalPrice * 0.20);
+        } else if (activePromo === "QRISCB10" && totalPrice >= 50000) {
+            promoDiscount = 10000;
+        } else {
+            activePromo = null;
+            promoDiscount = 0;
+        }
+
+        const discRow = document.getElementById('discountRow');
+        if (promoDiscount > 0) {
+            discRow.style.display = 'flex';
+            document.getElementById('drawerDiscountText').innerText = '-Rp ' + promoDiscount.toLocaleString('id-ID');
+        } else {
+            discRow.style.display = 'none';
+        }
+
+        document.getElementById('drawerSubtotalText').innerText = 'Rp ' + totalPrice.toLocaleString('id-ID');
+        document.getElementById('drawerTotalText').innerText = 'Rp ' + (totalPrice - promoDiscount).toLocaleString('id-ID');
+    }
+
+    // Drawer togglers
+    function openCartDrawer() {
+        document.getElementById('cartDrawer').classList.add('open');
+        document.getElementById('cartOverlay').classList.add('open');
+    }
+
+    function closeCartDrawer() {
+        document.getElementById('cartDrawer').classList.remove('open');
+        document.getElementById('cartOverlay').classList.remove('open');
+    }
+
+    // Submit order via fetch POST
+    function submitCheckout(event) {
+        event.preventDefault();
+        
+        const customerName = document.getElementById('custName').value.trim();
+        const paymentMethod = document.getElementById('custPayment').value;
+
+        if (customerName === "") {
+            alert("Harap masukkan nama Anda.");
+            return;
+        }
+
+        if (cart.length === 0) {
+            alert("Keranjang Anda kosong.");
+            return;
+        }
+
+        const payload = {
+            customer_name: customerName,
+            payment_method: paymentMethod,
+            promo_code: activePromo,
+            discount: promoDiscount,
+            items: cart
+        };
+
+        fetch('/order/checkout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                // Clear cart localStorage
+                localStorage.removeItem('brewbika_cart');
+                cart = [];
+                activePromo = null;
+                promoDiscount = 0;
+                updateCartUI();
+                closeCartDrawer();
+                
+                // Redirect to payment simulation
+                window.location.href = '/order/payment/' + data.orderId;
+            } else {
+                alert(data.message || 'Gagal mengirim pesanan');
+            }
+        })
+        .catch(err => {
+            console.error('Error during checkout:', err);
+            alert('Gagal memproses checkout.');
+        });
+    }
+</script>
+
+</body>
+</html>

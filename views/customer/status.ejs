@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | BrewBika</title>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Design Styles -->
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body {
+            background-color: #F3ECE5;
+        }
+        .cust-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(45, 26, 18, 0.08);
+            padding-bottom: 40px;
+        }
+        
+        /* Status Tracker Line styling */
+        .status-tracker {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 40px 0;
+            padding: 0 10px;
+        }
+        .status-line {
+            position: absolute;
+            top: 24px;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background-color: #E8DFD7;
+            z-index: 1;
+        }
+        .status-line-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: var(--accent);
+            width: 0%;
+            z-index: 2;
+            transition: width 0.5s ease;
+        }
+        .status-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 3;
+            width: 30%;
+            text-align: center;
+        }
+        .status-icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #E8DFD7;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 8px;
+            transition: all 0.4s ease;
+            border: 2px solid white;
+        }
+        .status-step.active .status-icon-circle {
+            background-color: var(--accent);
+            color: white;
+            box-shadow: 0 0 15px rgba(200, 138, 88, 0.3);
+        }
+        .status-step.completed-step .status-icon-circle {
+            background-color: var(--success);
+            color: white;
+        }
+        .status-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .status-step.active .status-label {
+            color: var(--primary);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<div class="cust-container">
+    <!-- Customer Header -->
+    <div class="customer-header">
+        <div>
+            <h2>Status Pesanan</h2>
+            <p style="font-size: 12px; color: #FAF6F0; margin-top: 2px;">Pesanan #<%= order.id %></p>
+        </div>
+        <div style="background: rgba(200, 138, 88, 0.2); border: 1px solid var(--accent); padding: 6px 14px; border-radius: 30px; font-weight: 700; font-size: 14px;">
+            <i class="fa-solid fa-chair"></i> <%= order.table_number %>
+        </div>
+    </div>
+
+    <div class="customer-content" style="padding: 24px;">
+        
+        <!-- Live status notification card -->
+        <div id="statusAlertBox" style="background: #FAF6F0; border-radius: 12px; padding: 20px; border: 1px solid var(--border); text-align: center; margin-bottom: 24px;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 28px; color: var(--accent); margin-bottom: 12px;" id="statusMainIcon"></i>
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--primary);" id="statusTitleText">Menunggu Konfirmasi</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;" id="statusDescText">
+                Pesanan Anda telah terkirim ke kasir. Menunggu kasir mengonfirmasi pesanan Anda.
+            </p>
+        </div>
+
+        <!-- Status Progress Line -->
+        <div class="status-tracker">
+            <div class="status-line">
+                <div class="status-line-fill" id="statusLineFill"></div>
+            </div>
+            
+            <!-- Step 1: Pending (Diterima) -->
+            <div class="status-step active" id="step_pending">
+                <div class="status-icon-circle">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div class="status-label">Diterima</div>
+            </div>
+
+            <!-- Step 2: Preparing (Dibuat) -->
+            <div class="status-step" id="step_preparing">
+                <div class="status-icon-circle">
+                    <i class="fa-solid fa-fire-burner"></i>
+                </div>
+                <div class="status-label">Dibuat</div>
+            </div>
+
+            <!-- Step 3: Completed (Selesai) -->
+            <div class="status-step" id="step_completed">
+                <div class="status-icon-circle">
+                    <i class="fa-solid fa-mug-hot"></i>
+                </div>
+                <div class="status-label">Selesai</div>
+            </div>
+        </div>
+
+        <!-- Order Items Detail List -->
+        <div style="background: white; border-radius: 12px; border: 1px solid var(--border); padding: 20px; margin-top: 30px;">
+            <h4 style="font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                DETAIL PESANAN
+            </h4>
+            <% items.forEach(item => { %>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px;">
+                    <span><strong><%= item.quantity %>x</strong> <%= item.product_name %></span>
+                    <span style="color:var(--text-muted);">Rp <%= (item.price * item.quantity).toLocaleString('id-ID') %></span>
+                </div>
+                <% if (item.notes) { %>
+                    <p style="font-size: 11px; color: var(--accent); font-style: italic; margin-left: 20px; margin-bottom: 8px;">
+                        <i class="fa-regular fa-comment"></i> Catatan: <%= item.notes %>
+                    </p>
+                <% } %>
+            <% }) %>
+            <hr style="border: none; border-top: 1px solid var(--border); margin: 12px 0;">
+            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:15px; color:var(--primary);">
+                <span>Total Bayar:</span>
+                <span>Rp <%= parseFloat(order.total_price).toLocaleString('id-ID') %></span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-top:8px;">
+                <span>Metode Bayar:</span>
+                <span style="text-transform:uppercase;"><%= order.payment_method %></span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-top:4px;">
+                <span>Status Bayar:</span>
+                <span id="paymentStatusText" style="font-weight:600;"><%= order.payment_status === 'paid' ? 'Lunas' : 'Belum Lunas' %></span>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="/order" class="btn btn-secondary" style="font-size:13px; padding: 8px 20px; border-radius: 30px;">
+                <i class="fa-solid fa-house"></i> Kembali Ke Beranda / Order Lagi
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const orderId = <%= order.id %>;
+
+    function pollOrderStatus() {
+        fetch('/order/status/data/' + orderId)
+            .then(res => res.json())
+            .then(data => {
+                const status = data.status;
+                const payStatus = data.payment_status;
+
+                // Update payment text badge
+                const payText = document.getElementById('paymentStatusText');
+                if (payStatus === 'paid') {
+                    payText.innerText = 'Lunas';
+                    payText.style.color = 'var(--success)';
+                } else {
+                    payText.innerText = 'Belum Lunas';
+                    payText.style.color = 'var(--danger)';
+                }
+
+                // Update steps and lines
+                const stepPending = document.getElementById('step_pending');
+                const stepPreparing = document.getElementById('step_preparing');
+                const stepCompleted = document.getElementById('step_completed');
+                const lineFill = document.getElementById('statusLineFill');
+
+                const mainIcon = document.getElementById('statusMainIcon');
+                const titleText = document.getElementById('statusTitleText');
+                const descText = document.getElementById('statusDescText');
+                const alertBox = document.getElementById('statusAlertBox');
+
+                if (status === 'pending') {
+                    // Reset styling
+                    stepPending.className = 'status-step active';
+                    stepPreparing.className = 'status-step';
+                    stepCompleted.className = 'status-step';
+                    lineFill.style.width = '0%';
+
+                    mainIcon.className = 'fa-solid fa-spinner fa-spin';
+                    mainIcon.style.color = 'var(--accent)';
+                    titleText.innerText = 'Menunggu Konfirmasi';
+                    descText.innerText = 'Pesanan Anda telah terkirim ke kasir. Menunggu kasir mengonfirmasi pesanan Anda.';
+                } 
+                else if (status === 'preparing') {
+                    stepPending.className = 'status-step completed-step';
+                    stepPreparing.className = 'status-step active';
+                    stepCompleted.className = 'status-step';
+                    lineFill.style.width = '50%';
+
+                    mainIcon.className = 'fa-solid fa-mug-hot fa-bounce';
+                    mainIcon.style.color = 'var(--accent)';
+                    titleText.innerText = 'Sedang Disiapkan Barista';
+                    descText.innerText = 'Barista kami sedang meracik kopi dan menyiapkan hidangan lezat Anda.';
+                } 
+                else if (status === 'completed') {
+                    stepPending.className = 'status-step completed-step';
+                    stepPreparing.className = 'status-step completed-step';
+                    stepCompleted.className = 'status-step completed-step';
+                    lineFill.style.width = '100%';
+
+                    mainIcon.className = 'fa-solid fa-circle-check';
+                    mainIcon.style.color = 'var(--success)';
+                    titleText.innerText = 'Pesanan Siap Disajikan!';
+                    descText.innerText = 'Pesanan Anda telah selesai diracik. Silakan ambil di bar kasir atau tunggu pelayan menyajikannya ke meja Anda.';
+                    alertBox.style.backgroundColor = 'rgba(76, 114, 96, 0.08)';
+                    alertBox.style.borderColor = 'rgba(76, 114, 96, 0.2)';
+                }
+                else if (status === 'cancelled') {
+                    mainIcon.className = 'fa-solid fa-circle-xmark';
+                    mainIcon.style.color = 'var(--danger)';
+                    titleText.innerText = 'Pesanan Dibatalkan';
+                    descText.innerText = 'Mohon maaf, pesanan Anda dibatalkan oleh kasir. Silakan tanyakan ke kasir bertugas.';
+                    alertBox.style.backgroundColor = 'rgba(171, 78, 78, 0.08)';
+                    alertBox.style.borderColor = 'rgba(171, 78, 78, 0.2)';
+
+                    // Grey everything
+                    stepPending.className = 'status-step';
+                    stepPreparing.className = 'status-step';
+                    stepCompleted.className = 'status-step';
+                    lineFill.style.width = '0%';
+                }
+            })
+            .catch(err => console.error("Error polling order status:", err));
+    }
+
+    // Run poll immediately on load, then every 5 seconds
+    pollOrderStatus();
+    setInterval(pollOrderStatus, 5000);
+</script>
+
+</body>
+</html>

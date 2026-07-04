@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | BrewBika</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Design Styles -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="login-container">
+    <!-- Left panel (Blue Branding Panel) -->
+    <div class="login-left">
+        <div class="login-logo">
+            <i class="fa-solid fa-mug-hot" style="margin-right: 12px; font-size: 36px;"></i>BrewBika
+        </div>
+        <h1 class="login-headline">Kelola Tokomu<br>dengan mudah</h1>
+        <p class="login-desc">Atur penjualan, stok, pelanggan, hingga laporan penjualan aplikasi.</p>
+        
+        <div class="login-features">
+            <!-- Feature 1 -->
+            <div class="feature-item">
+                <div class="feature-icon-box">
+                    <i class="fa-solid fa-chart-simple"></i>
+                </div>
+                <div class="feature-text">
+                    <h4>Kelola Penjualan</h4>
+                    <p>Pantau transaksi dan laporan secara real-time.</p>
+                </div>
+            </div>
+            <!-- Feature 2 -->
+            <div class="feature-item">
+                <div class="feature-icon-box">
+                    <i class="fa-solid fa-cubes"></i>
+                </div>
+                <div class="feature-text">
+                    <h4>Kelola Stok</h4>
+                    <p>Atur stok dan dapatkan notifikasi stok menipis.</p>
+                </div>
+            </div>
+            <!-- Feature 3 -->
+            <div class="feature-item">
+                <div class="feature-icon-box">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="feature-text">
+                    <h4>Kelola Pelanggan</h4>
+                    <p>Simpan data pelanggan dan tingkatkan loyalitas mereka.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right panel (White Background Form) -->
+    <div class="login-right">
+        <div class="login-form-box">
+            <h3>Dashboard</h3>
+            <p>Masuk dan mulai kelola toko BrewBika</p>
+
+            <!-- Alert messages -->
+            <% if (typeof error_msg !== 'undefined' && error_msg) { %>
+                <div class="alert alert-danger">
+                    <i class="fa-solid fa-circle-exclamation"></i> <%= error_msg %>
+                </div>
+            <% } %>
+
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="Contoh: admin@brewbika.com" required autocomplete="email">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label class="form-label" style="margin-bottom: 0;">Password</label>
+                        <a href="#" style="font-size: 11px; color: var(--primary); font-weight: 500;">Lupa password?</a>
+                    </div>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; justify-content: center; font-size: 14px; font-weight: 600; border-radius: var(--radius-sm);">
+                    Masuk
+                </button>
+
+                <div style="text-align: center; margin: 15px 0; font-size: 11px; color: var(--text-muted); position: relative;">
+                    <span style="background: white; padding: 0 10px; z-index: 1; position: relative;">atau masuk dengan</span>
+                    <hr style="position: absolute; width: 100%; top: 50%; border: none; border-top: 1px solid var(--border); z-index: 0;">
+                </div>
+
+                <button type="button" class="social-login-btn">
+                    <img src="https://lh3.googleusercontent.com/COxitl7wTBFScZ7P8vJUIU10ea51edRArVQZAK_mejRq3XZgocfCEffwxgQIe2COAeg=s16" alt="Google logo" style="width: 16px; height: 16px;">
+                    Masuk dengan Google
+                </button>
+
+                <div style="text-align: center; margin-top: 25px; font-size: 12px; color: var(--text-muted);">
+                    Belum punya akun? <a href="#" style="color: var(--primary); font-weight: 600;">Daftar sekarang</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

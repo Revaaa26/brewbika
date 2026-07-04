@@ -1,0 +1,1 @@
+Open folder in VS Code, run: npm install then npm run dev.
