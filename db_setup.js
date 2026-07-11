@@ -71,6 +71,16 @@ db.connect((err) => {
       FOREIGN KEY (\`order_id\`) REFERENCES \`orders\`(\`id\`) ON DELETE CASCADE,
       FOREIGN KEY (\`product_id\`) REFERENCES \`products\`(\`id\`) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+    -- Create Users Table
+    CREATE TABLE IF NOT EXISTS \`users\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`name\` VARCHAR(100) NOT NULL,
+      \`email\` VARCHAR(100) NOT NULL UNIQUE,
+      \`password\` VARCHAR(255) NOT NULL,
+      \`role\` ENUM('admin', 'cashier') DEFAULT 'cashier',
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `;
 
     db.query(sqlSchema, async (err) => {
