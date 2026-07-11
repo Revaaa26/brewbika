@@ -53,6 +53,10 @@ app.use((req, res) => {
     res.status(404).render("index", { title: "Halaman Tidak Ditemukan" });
 });
 
-app.listen(process.env.PORT || 3000, () => {
-    console.log(`🚀 Server berjalan di port ${process.env.PORT || 3000}`);
-});
+if (require.main === module) {
+    app.listen(process.env.PORT || 3000, () => {
+        console.log(`🚀 Server berjalan di port ${process.env.PORT || 3000}`);
+    });
+}
+
+module.exports = app;
